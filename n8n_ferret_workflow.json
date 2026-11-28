@@ -1,0 +1,63 @@
+{
+  "name": "FerretAPI — Search + Clean Markdown Fetch",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ferretapi.dev/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-KEY", "value": "frt_live_YOUR_KEY" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"q\": \"open source llm agents\", \"num\": 3, \"gl\": \"gb\", \"hl\": \"en\" }"
+      },
+      "id": "ferret-search",
+      "name": "FerretAPI Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ferretapi.dev/fetch",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-KEY", "value": "frt_live_YOUR_KEY" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ url: $json.organic[0].link }) }}"
+      },
+      "id": "ferret-fetch",
+      "name": "FerretAPI Fetch Top Result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [[{ "node": "FerretAPI Search", "type": "main", "index": 0 }]]
+    },
+    "FerretAPI Search": {
+      "main": [[{ "node": "FerretAPI Fetch Top Result", "type": "main", "index": 0 }]]
+    }
+  }
+}
