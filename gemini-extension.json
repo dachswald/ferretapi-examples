@@ -1,0 +1,13 @@
+{
+  "name": "ferretapi",
+  "version": "1.0.0",
+  "description": "Search + Clean Markdown Fetch API for AI agents. Hard daily spend caps, 0-credit dry-run mode, and non-expiring GBP credits.",
+  "mcpServers": {
+    "ferretapi": {
+      "httpUrl": "https://api.ferretapi.dev/mcp",
+      "headers": {
+        "X-API-KEY": "${FERRET_API_KEY}"
+      }
+    }
+  }
+}
