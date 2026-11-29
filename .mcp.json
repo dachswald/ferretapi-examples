@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "ferretapi": {
+      "url": "https://api.ferretapi.dev/mcp",
+      "headers": {
+        "X-API-KEY": "${FERRET_API_KEY}"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+---
+description: Use FerretAPI MCP tools for web search and clean Markdown webpage reading
+globs:
+alwaysApply: false
+---
+
+When you need live web search results or to read a webpage as clean Markdown:
+- Use the `web_search` tool (Serper-compatible JSON, 1 credit per search) for up-to-date facts, docs, or links.
+- Use the `read_webpage` tool (1 credit per fetch) to extract clean LLM-ready Markdown from a URL.
+- For zero-credit testing, pass header `X-Ferret-Dry-Run: true`.
