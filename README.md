@@ -1,3 +1,30 @@
+# FerretAPI MCP Server (`mcp_stdio.py`) & Examples
+
+This repository contains the official **FerretAPI stdio MCP server implementation** (`mcp_stdio.py` + `Dockerfile`), along with hosted Remote MCP client configs (`https://api.ferretapi.dev/mcp`), Google CSE / Serper migration scripts, and an n8n workflow.
+
+## MCP Server Implementation (Local Stdio / Docker)
+
+`mcp_stdio.py` is a zero-dependency Python 3.12 stdio JSON-RPC 2.0 MCP server exposing two tools:
+- `web_search` — Web search (Serper-compatible JSON, 1 credit/search)
+- `read_webpage` — Clean LLM-ready Markdown page extraction (1 credit/page)
+
+### Run with Docker
+```bash
+docker build -t ferretapi-mcp .
+docker run -i --rm -e FERRET_API_KEY="frt_live_YOUR_KEY" ferretapi-mcp
+```
+
+### Run Directly with Python
+```bash
+FERRET_API_KEY="frt_live_YOUR_KEY" python3 mcp_stdio.py
+```
+
+### Environment Variables
+- `FERRET_API_KEY` — Your FerretAPI key (3,000 free non-expiring credits at https://ferretapi.dev; omit to run in 0-credit dry-run mode)
+- `FERRET_MCP_URL` — Optional override (defaults to `https://api.ferretapi.dev/mcp`)
+
+---
+
 # FerretAPI — Remote MCP, n8n Template & Migration Examples
 
 **Search + Clean Markdown Fetch for AI agents.** Hard Anti-Clanker daily spend caps, 0-credit dry-run mode (`X-Ferret-Dry-Run: true`), Remote MCP, and prepaid GBP credits that never expire.
