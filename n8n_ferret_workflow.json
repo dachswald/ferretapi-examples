@@ -3,159 +3,118 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## FerretAPI: Web Search + Clean Markdown Fetch\n\nRuns a Serper-compatible web search (`POST /search`) and extracts the top result as clean, LLM-ready Markdown (`POST /fetch`).\n\n### Setup (30 seconds)\n1. Get **3,000 free non-expiring credits** (no card required) at https://ferretapi.dev\n2. Replace `frt_live_YOUR_KEY` in the two HTTP Request nodes (or test at **0 credits** by keeping the `X-Ferret-Dry-Run: true` header enabled).\n3. Edit the query parameters in **Set Search Parameters** and click **Test workflow**.\n\nDocs & MCP: https://ferretapi.dev/llms.txt",
-        "height": 300,
-        "width": 420,
-        "color": 5
+        "content": "## Web Search + Clean Markdown Fetch for AI Agents (FerretAPI)\n\n### How it works\n\nThis workflow runs manually, sets search parameters, then sends them to FerretAPI to perform a web search. It passes the top search result into a second FerretAPI request that fetches clean Markdown content, making the output ready for AI agents or downstream processing.\n\n### Setup steps\n\n- Get **3,000 free non-expiring credits** (no card required) at https://ferretapi.dev.\n- Test immediately at **0 credits** by keeping the `X-Ferret-Dry-Run: true` header enabled.\n- To switch to live results, replace `frt_live_YOUR_KEY` in both HTTP Request nodes with your API key and remove the `X-Ferret-Dry-Run` header.\n- Review the **Prepare Search Parameters** node to set your query, result count, country/region code (`gl`), and language code (`hl`).\n\n### Customization\n\nAdjust the query, result count, locale settings, or FerretAPI request bodies to target different search topics and content formats. Docs & Remote MCP: https://ferretapi.dev/llms.txt",
+        "width": 480,
+        "height": 720
       },
-      "id": "note-overview",
-      "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        160,
-        -40
-      ]
+        -432,
+        144
+      ],
+      "id": "64c60b43-f1c2-48a6-a499-2f90d68d2bdd",
+      "name": "Sticky Note"
     },
     {
       "parameters": {
-        "content": "### 1. Configure Query\nSet your search query, result count (`num`), country (`gl`), and language (`hl`).",
-        "height": 140,
-        "width": 240,
+        "content": "## Start and parameters\n\nManual entry point and nearby parameter setup node that defines the search query and localization options before calling FerretAPI.",
+        "width": 432,
+        "height": 320,
         "color": 7
       },
-      "id": "note-inputs",
-      "name": "Step 1 Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        380,
-        380
-      ]
+        128,
+        144
+      ],
+      "id": "ad654044-9d48-47c1-89e4-b255f1255f75",
+      "name": "Sticky Note1"
     },
     {
       "parameters": {
-        "content": "### 2. Search Web (1 credit)\nReturns Serper-compatible JSON (`organic[]`). Remove `X-Ferret-Dry-Run` when switching to live results.",
-        "height": 140,
-        "width": 250,
+        "content": "## Search and fetch content\n\nTwo adjacent HTTP request nodes that first search the web through FerretAPI, then fetch clean Markdown from the selected result for AI-friendly consumption.",
+        "width": 480,
+        "height": 320,
         "color": 7
       },
-      "id": "note-search",
-      "name": "Step 2 Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        650,
-        380
-      ]
+        640,
+        144
+      ],
+      "id": "256c1a06-ea2f-40da-a670-649c960ebb9c",
+      "name": "Sticky Note2"
     },
     {
-      "parameters": {
-        "content": "### 3. Fetch Clean Markdown (1 credit)\nReads the #1 organic link and returns clean Markdown ready for an LLM prompt or vector store.",
-        "height": 140,
-        "width": 260,
-        "color": 7
-      },
-      "id": "note-fetch",
-      "name": "Step 3 Note",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        930,
-        380
-      ]
-    },
-    {
-      "parameters": {},
       "id": "manual-trigger",
-      "name": "When clicking 'Test workflow'",
+      "name": "Manual Workflow Trigger",
       "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
       "position": [
         180,
         300
-      ]
+      ],
+      "parameters": {},
+      "typeVersion": 1
     },
     {
+      "id": "set-params",
+      "name": "Prepare Search Parameters",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        420,
+        300
+      ],
       "parameters": {
+        "options": {},
         "assignments": {
           "assignments": [
             {
               "id": "q-field",
               "name": "query",
-              "value": "open source ai agents",
-              "type": "string"
+              "type": "string",
+              "value": "open source ai agents"
             },
             {
               "id": "num-field",
               "name": "num",
-              "value": 5,
-              "type": "number"
+              "type": "number",
+              "value": 5
             },
             {
               "id": "gl-field",
               "name": "gl",
-              "value": "gb",
-              "type": "string"
+              "type": "string",
+              "value": "gb"
             },
             {
               "id": "hl-field",
               "name": "hl",
-              "value": "en",
-              "type": "string"
+              "type": "string",
+              "value": "en"
             }
           ]
-        },
-        "options": {}
+        }
       },
-      "id": "set-params",
-      "name": "Set Search Parameters",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        420,
-        300
-      ]
+      "typeVersion": 3.4
     },
     {
-      "parameters": {
-        "method": "POST",
-        "url": "https://api.ferretapi.dev/search",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-API-KEY",
-              "value": "frt_live_YOUR_KEY"
-            },
-            {
-              "name": "X-Ferret-Dry-Run",
-              "value": "true"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ q: $json.query, num: $json.num, gl: $json.gl, hl: $json.hl }) }}"
-      },
       "id": "ferret-search",
-      "name": "Search Web via FerretAPI",
+      "name": "Post Search to Ferret API",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
       "position": [
         680,
         300
-      ]
-    },
-    {
+      ],
       "parameters": {
+        "url": "https://api.ferretapi.dev/search",
         "method": "POST",
-        "url": "https://api.ferretapi.dev/fetch",
+        "jsonBody": "={{ JSON.stringify({ q: $json.query, num: $json.num, gl: $json.gl, hl: $json.hl }) }}",
+        "sendBody": true,
         "sendHeaders": true,
+        "specifyBody": "json",
         "headerParameters": {
           "parameters": [
             {
@@ -171,58 +130,81 @@
               "value": "application/json"
             }
           ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ url: $json.organic[0].link }) }}"
+        }
       },
+      "typeVersion": 4.2
+    },
+    {
       "id": "ferret-fetch",
-      "name": "Fetch Clean Markdown via FerretAPI",
+      "name": "Post Fetch to Ferret API",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
       "position": [
         960,
         300
-      ]
+      ],
+      "parameters": {
+        "url": "https://api.ferretapi.dev/fetch",
+        "method": "POST",
+        "jsonBody": "={{ JSON.stringify({ url: $json.organic[0].link }) }}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-KEY",
+              "value": "frt_live_YOUR_KEY"
+            },
+            {
+              "name": "X-Ferret-Dry-Run",
+              "value": "true"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        }
+      },
+      "typeVersion": 4.2
     }
   ],
+  "settings": {
+    "executionOrder": "v1"
+  },
   "connections": {
-    "When clicking 'Test workflow'": {
+    "Manual Workflow Trigger": {
       "main": [
         [
           {
-            "node": "Set Search Parameters",
+            "node": "Prepare Search Parameters",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Set Search Parameters": {
+    "Prepare Search Parameters": {
       "main": [
         [
           {
-            "node": "Search Web via FerretAPI",
+            "node": "Post Search to Ferret API",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Search Web via FerretAPI": {
+    "Post Search to Ferret API": {
       "main": [
         [
           {
-            "node": "Fetch Clean Markdown via FerretAPI",
+            "node": "Post Fetch to Ferret API",
             "type": "main",
             "index": 0
           }
         ]
       ]
     }
-  },
-  "pinData": {},
-  "settings": {
-    "executionOrder": "v1"
   }
 }
