@@ -1,120 +1,135 @@
 {
-  "name": "Web Search + Clean Markdown Fetch for AI Agents (FerretAPI)",
+  "name": "Automated Web Research Brief Generator with Spend-Cap Guardrails (FerretAPI)",
   "nodes": [
     {
       "parameters": {
-        "content": "## Web Search + Clean Markdown Fetch for AI Agents (FerretAPI)\n\n### How it works\n\nThis workflow runs manually, sets search parameters, then sends them to FerretAPI to perform a web search. It passes the top search result into a second FerretAPI request that fetches clean Markdown content, making the output ready for AI agents or downstream processing.\n\n### Setup steps\n\n- Get **3,000 free non-expiring credits** (no card required) at https://ferretapi.dev.\n- Test immediately at **0 credits** by keeping the `X-Ferret-Dry-Run: true` header enabled.\n- To switch to live results, replace `frt_live_YOUR_KEY` in both HTTP Request nodes with your API key and remove the `X-Ferret-Dry-Run` header.\n- Review the **Prepare Search Parameters** node to set your query, result count, country/region code (`gl`), and language code (`hl`).\n\n### Customization\n\nAdjust the query, result count, locale settings, or FerretAPI request bodies to target different search topics and content formats. Docs & Remote MCP: https://ferretapi.dev/llms.txt",
-        "width": 480,
-        "height": 720
+        "content": "## Automated Web Research Brief Generator (FerretAPI)\n\n### How it works\n1. Takes a research topic and locale (`gl`, `hl`) from **Configure Research Topic**.\n2. Runs a multi-engine web search via FerretAPI (`POST /search`).\n3. Branches on HTTP status so a `429` daily spend-cap hit or `402` zero-balance response routes to a clean alert payload instead of failing mid-run.\n4. Splits `organic` results, caps to the top 3 URLs, and fetches clean Markdown (`POST /fetch`).\n5. Compiles a cited Markdown brief and exports it as a downloadable `.md` file.\n\n### Setup (30 seconds)\n- **Test free right now:** `X-Ferret-Dry-Run: true` is enabled by default so you can click **Test workflow** immediately at **0 credits**.\n- **Go live:** Grab **3,000 free non-expiring credits** (no card, 1,000-credit/day default burn cap) at https://ferretapi.dev, replace `frt_live_YOUR_KEY` in both HTTP Request nodes, and remove the `X-Ferret-Dry-Run` header.\n\n### Next steps\nConnect **Export Research Brief (.md)** to Slack, Gmail, Notion, or an LLM Summarization node, and connect **Format Spend-Cap / Error Alert** to your monitoring channel.\n\nDocs & Remote MCP: https://ferretapi.dev/docs",
+        "width": 440,
+        "height": 740,
+        "color": 5
       },
+      "id": "note-overview",
+      "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -432,
-        144
-      ],
-      "id": "64c60b43-f1c2-48a6-a499-2f90d68d2bdd",
-      "name": "Sticky Note"
+        -480,
+        60
+      ]
     },
     {
       "parameters": {
-        "content": "## Start and parameters\n\nManual entry point and nearby parameter setup node that defines the search query and localization options before calling FerretAPI.",
-        "width": 432,
-        "height": 320,
+        "content": "## 1. Input & Web Search\nDefine the query and locale (`gl`/`hl`), then run `POST /search`. `neverError` + `fullResponse` are enabled so the guardrail IF node can inspect `429`/`402` responses.",
+        "width": 760,
+        "height": 340,
         "color": 7
       },
+      "id": "note-step-1",
+      "name": "Step 1: Search",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        128,
-        144
-      ],
-      "id": "ad654044-9d48-47c1-89e4-b255f1255f75",
-      "name": "Sticky Note1"
+        20,
+        80
+      ]
     },
     {
       "parameters": {
-        "content": "## Search and fetch content\n\nTwo adjacent HTTP request nodes that first search the web through FerretAPI, then fetch clean Markdown from the selected result for AI-friendly consumption.",
-        "width": 480,
-        "height": 320,
-        "color": 7
+        "content": "## 2. Spend-Cap Guardrail & Fan-Out\nChecks for HTTP `200` before fanning out `body.organic` and capping to the top 3 links. Non-200 responses (`429` daily cap or `402` empty balance) route cleanly to the bottom alert branch.",
+        "width": 760,
+        "height": 520,
+        "color": 4
       },
+      "id": "note-step-2",
+      "name": "Step 2: Guardrail & Split",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        640,
-        144
-      ],
-      "id": "256c1a06-ea2f-40da-a670-649c960ebb9c",
-      "name": "Sticky Note2"
+        820,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Clean Markdown Fetch & Export\nFetches each URL as clean Markdown (`POST /fetch`), compiles a cited research brief (skipping any blocked pages gracefully), and outputs a `.md` file.",
+        "width": 780,
+        "height": 340,
+        "color": 6
+      },
+      "id": "note-step-3",
+      "name": "Step 3: Fetch & Export",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1620,
+        80
+      ]
     },
     {
       "id": "manual-trigger",
-      "name": "Manual Workflow Trigger",
+      "name": "When clicking 'Test workflow'",
       "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
       "position": [
-        180,
-        300
+        80,
+        240
       ],
-      "parameters": {},
-      "typeVersion": 1
+      "parameters": {}
     },
     {
       "id": "set-params",
-      "name": "Prepare Search Parameters",
+      "name": "Configure Research Topic",
       "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
-        420,
-        300
+        320,
+        240
       ],
       "parameters": {
-        "options": {},
         "assignments": {
           "assignments": [
             {
-              "id": "q-field",
-              "name": "query",
-              "type": "string",
-              "value": "open source ai agents"
+              "id": "topic-field",
+              "name": "topic",
+              "value": "open source ai agents",
+              "type": "string"
             },
             {
               "id": "num-field",
               "name": "num",
-              "type": "number",
-              "value": 5
+              "value": 5,
+              "type": "number"
             },
             {
               "id": "gl-field",
               "name": "gl",
-              "type": "string",
-              "value": "gb"
+              "value": "gb",
+              "type": "string"
             },
             {
               "id": "hl-field",
               "name": "hl",
-              "type": "string",
-              "value": "en"
+              "value": "en",
+              "type": "string"
             }
           ]
-        }
-      },
-      "typeVersion": 3.4
+        },
+        "options": {}
+      }
     },
     {
       "id": "ferret-search",
-      "name": "Post Search to Ferret API",
+      "name": "Search Web via FerretAPI",
       "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
-        680,
-        300
+        560,
+        240
       ],
       "parameters": {
-        "url": "https://api.ferretapi.dev/search",
         "method": "POST",
-        "jsonBody": "={{ JSON.stringify({ q: $json.query, num: $json.num, gl: $json.gl, hl: $json.hl }) }}",
-        "sendBody": true,
+        "url": "https://api.ferretapi.dev/search",
         "sendHeaders": true,
-        "specifyBody": "json",
         "headerParameters": {
           "parameters": [
             {
@@ -130,25 +145,134 @@
               "value": "application/json"
             }
           ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ q: $json.topic, num: $json.num, gl: $json.gl, hl: $json.hl }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
         }
-      },
-      "typeVersion": 4.2
+      }
+    },
+    {
+      "id": "if-status-ok",
+      "name": "Check Spend Cap & Status",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-http-200",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "split-organic",
+      "name": "Split Search Results",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        180
+      ],
+      "parameters": {
+        "fieldToSplitOut": "body.organic",
+        "options": {}
+      }
+    },
+    {
+      "id": "limit-top-3",
+      "name": "Limit to Top 3 Sources",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        180
+      ],
+      "parameters": {
+        "maxItems": 3
+      }
+    },
+    {
+      "id": "format-error-alert",
+      "name": "Format Spend-Cap / Error Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        440
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "err-status",
+              "name": "status_code",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            },
+            {
+              "id": "err-type",
+              "name": "alert_type",
+              "value": "={{ $json.statusCode === 429 ? 'daily_cap_or_rate_limit' : ($json.statusCode === 402 ? 'out_of_credits' : 'api_error') }}",
+              "type": "string"
+            },
+            {
+              "id": "err-msg",
+              "name": "message",
+              "value": "={{ $json.body?.detail?.message || $json.body?.detail || 'FerretAPI request did not return 200 OK.' }}",
+              "type": "string"
+            },
+            {
+              "id": "err-action",
+              "name": "action_url",
+              "value": "https://ferretapi.dev/dashboard",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
     },
     {
       "id": "ferret-fetch",
-      "name": "Post Fetch to Ferret API",
+      "name": "Fetch Clean Markdown via FerretAPI",
       "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
-        960,
-        300
+        1680,
+        180
       ],
       "parameters": {
-        "url": "https://api.ferretapi.dev/fetch",
         "method": "POST",
-        "jsonBody": "={{ JSON.stringify({ url: $json.organic[0].link }) }}",
-        "sendBody": true,
+        "url": "https://api.ferretapi.dev/fetch",
         "sendHeaders": true,
-        "specifyBody": "json",
         "headerParameters": {
           "parameters": [
             {
@@ -164,47 +288,152 @@
               "value": "application/json"
             }
           ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ url: $json.link }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
         }
-      },
-      "typeVersion": 4.2
+      }
+    },
+    {
+      "id": "compile-brief",
+      "name": "Compile Cited Markdown Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        180
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const topicData = $('Configure Research Topic').first().json;\nconst topic = topicData.topic || 'Web Research';\nconst items = $input.all();\n\nconst sections = [];\nconst sources = [];\nconst skipped = [];\n\nitems.forEach((item, idx) => {\n  const status = item.json.statusCode ?? 200;\n  const body = item.json.body ?? item.json;\n  const url = body.url || `Source ${idx + 1}`;\n\n  if (status >= 400 || !body) {\n    const errMsg = body?.detail?.message || body?.detail || `HTTP ${status}`;\n    skipped.push(`- ${url} (${errMsg})`);\n    return;\n  }\n\n  const title = (body.title || url).trim();\n  const md = (body.markdown || body.content || '').trim();\n  const words = body.word_count ?? (md ? md.split(/\\s+/).length : 0);\n\n  sources.push(`${sources.length + 1}. [${title}](${url}) (${words} words)`);\n  sections.push(\n    `## ${sources.length}. ${title}\\n` +\n    `**Source:** ${url}\\n\\n` +\n    `${md || '_No readable Markdown extracted._'}`\n  );\n});\n\nconst slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'research';\nconst generatedAt = new Date().toISOString();\n\nconst reportLines = [\n  `# Research Brief: ${topic}`,\n  ``,\n  `- **Generated:** ${generatedAt}`,\n  `- **Sources Fetched:** ${sources.length}`,\n  `- **Skipped / Blocked:** ${skipped.length}`,\n  ``,\n  `## Sources`,\n  ...(sources.length ? sources : ['- None']),\n  ``,\n  ...(skipped.length ? ['## Skipped Sources', ...skipped, ''] : []),\n  `---`,\n  ``,\n  ...(sections.length ? [sections.join('\\n\\n---\\n\\n')] : ['No content extracted.']),\n];\n\nreturn [\n  {\n    json: {\n      topic,\n      filename: `ferret-brief-${slug}.md`,\n      sources_fetched: sources.length,\n      sources_skipped: skipped.length,\n      generated_at: generatedAt,\n      report_markdown: reportLines.join('\\n'),\n    },\n  },\n];\n"
+      }
+    },
+    {
+      "id": "export-md",
+      "name": "Export Research Brief (.md)",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2160,
+        180
+      ],
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "report_markdown",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "={{ $json.filename }}"
+        }
+      }
     }
   ],
-  "settings": {
-    "executionOrder": "v1"
-  },
   "connections": {
-    "Manual Workflow Trigger": {
+    "When clicking 'Test workflow'": {
       "main": [
         [
           {
-            "node": "Prepare Search Parameters",
+            "node": "Configure Research Topic",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Prepare Search Parameters": {
+    "Configure Research Topic": {
       "main": [
         [
           {
-            "node": "Post Search to Ferret API",
+            "node": "Search Web via FerretAPI",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Post Search to Ferret API": {
+    "Search Web via FerretAPI": {
       "main": [
         [
           {
-            "node": "Post Fetch to Ferret API",
+            "node": "Check Spend Cap & Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Spend Cap & Status": {
+      "main": [
+        [
+          {
+            "node": "Split Search Results",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Spend-Cap / Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Search Results": {
+      "main": [
+        [
+          {
+            "node": "Limit to Top 3 Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit to Top 3 Sources": {
+      "main": [
+        [
+          {
+            "node": "Fetch Clean Markdown via FerretAPI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Clean Markdown via FerretAPI": {
+      "main": [
+        [
+          {
+            "node": "Compile Cited Markdown Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compile Cited Markdown Brief": {
+      "main": [
+        [
+          {
+            "node": "Export Research Brief (.md)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
   }
 }
